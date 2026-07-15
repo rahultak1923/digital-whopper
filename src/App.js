@@ -15,14 +15,23 @@ import AIChatbot from './components/AIChatbot';
 import Footer from './components/Footer';
 import Testimonials from './components/Testimonials';
 
+// 📰 New Magazine Blog Components Imports
+import BlogsList from './components/BlogsList';
+import BlogDetails from './components/BlogDetails';
+
 function App() {
   const [loading, setLoading] = useState(true);
+  
+  // 🌟 State-Based Router Switch Engine
+  // views: 'home' (Landing Page), 'blogs' (All Blogs List), 'blog-detail' (Single Dynamic Article)
+  const [currentView, setCurrentView] = useState('home');
+  const [selectedBlogId, setSelectedBlogId] = useState(null);
 
   useEffect(() => {
     // 1. ---- Full Window Preloader Fade Out Engine ----
     const preloaderTimeout = setTimeout(() => {
       setLoading(false);
-    }, 1200); // 1.2 Seconds delay jaise aapki original script me thha
+    }, 1200); 
 
     // 2. ---- Custom Cyber Cursor Animation System ----
     const cursorDot = document.getElementById('customCursor');
@@ -51,7 +60,6 @@ function App() {
 
     revealSections.forEach(section => revealObserver.observe(section));
 
-    // Cleanup functions[cite: 1]
     return () => {
       clearTimeout(preloaderTimeout);
       window.removeEventListener('mousemove', handleMouseMove);
@@ -59,9 +67,15 @@ function App() {
     };
   }, []);
 
+  // Handler to open single detailed manual view
+  const handleBlogSelect = (id) => {
+    setSelectedBlogId(id);
+    setCurrentView('blog-detail');
+  };
+
   return (
     <div className="app-container">
-      {/* 🤖 PRELOADER LOADING PANEL ENGINE (Direct HTML logic handles) */}
+      {/* 🤖 PRELOADER LOADING PANEL ENGINE */}
       <div id="customPreloader" className={`preloader-overlay ${!loading ? 'fade-out' : ''}`}>
         <div className="preloader-content">
           <h2 className="preloader-brand">Digital Whopper</h2>
@@ -76,17 +90,36 @@ function App() {
       <div className="custom-custom" id="customCursor"></div>
       <div className="custom-cursor-blur" id="customCursorBlur"></div>
 
-      {/* Main Core Layout Structures */}
-      <Navbar />
-      <HeroSection />
-      <ClientsCarousel />
-      <WorkWorkspace />
-      <StrategySection />
-      <Testimonials/>
-      <ROASShowcase />
-      <TimelineJourney />
-      <BlogSection />
-      <FAQAccordion />
+      {/* Pass view controller function to navbar links click tracking */}
+      <Navbar onViewChange={setCurrentView} />
+
+      {/* ==================== SCREEN SWITCH INTERFACE RENDERER ==================== */}
+      
+      {/* 🏠 1. HOME VIEW MATRIX LAYER */}
+      {currentView === 'home' && (
+        <>
+          <HeroSection />
+          <ClientsCarousel />
+          <WorkWorkspace />
+          <StrategySection />
+          <Testimonials/>
+          <ROASShowcase />
+          <TimelineJourney />
+          <BlogSection onSeeAllBlogs={() => setCurrentView('blogs')} />
+          <FAQAccordion />
+        </>
+      )}
+
+      {/* 📰 2. MAGAZINE FEED VIEW LAYER (/blog trigger route) */}
+      {currentView === 'blogs' && (
+        <BlogsList onSelectBlog={handleBlogSelect} />
+      )}
+
+      {/* 📝 3. CHRONICLE CORE DETAILED METRICS LAYER */}
+      {currentView === 'blog-detail' && (
+        <BlogDetails blogId={selectedBlogId} onBack={() => setCurrentView('blogs')} />
+      )}
+
       <AIChatbot />
       <Footer />
     </div>
